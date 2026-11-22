@@ -104,4 +104,14 @@ class DtoControllerTest extends SymfonyTestCase
             \json_decode((string)$this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)
         );
     }
+
+    public function testPerformance(): void
+    {
+        $start = \microtime(true);
+        $this->client->jsonRequest(Request::METHOD_POST, 'dto/performance');
+        $duration = (\microtime(true) - $start);
+
+        self::assertResponseIsSuccessful();
+        self::assertLessThan(1, $duration, \sprintf("It should have less than 1 second. It took %s seconds.", $duration));
+    }
 }

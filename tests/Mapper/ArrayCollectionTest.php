@@ -15,7 +15,7 @@ class ArrayCollectionTest extends LibraryTestCase
         };
 
         $to = new class() {
-            #[Collection]
+            #[Collection(['reverse' => true])]
             public ArrayCollection $foo;
         };
 
@@ -42,7 +42,7 @@ class ArrayCollectionTest extends LibraryTestCase
         };
 
         $to = new class() {
-            #[Collection(['reverse' => true])]
+            #[Collection]
             public array $foo;
         };
 
@@ -51,7 +51,7 @@ class ArrayCollectionTest extends LibraryTestCase
         /** @var array $mappedValue */
         $mappedValue = $mappedObject->foo;
 
-        $this->assertEquals(3, \count($mappedValue));
+        $this->assertCount(3, $mappedValue);
         $this->assertEquals('baz', $mappedValue[0]);
         $this->assertEquals('qux', $mappedValue[1]);
         $this->assertEquals('fruit', $mappedValue[2]);

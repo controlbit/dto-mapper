@@ -31,16 +31,16 @@ final readonly class DestinationFactory
         Mapper                $mapper,
         object                $source,
         ClassMetadata         $sourceClassMetadata,
+        ClassMetadata         $destinationClassMetadata,
         MapMetadataCollection $mapMetadataCollection,
-        ?string               $destination,
     ): object {
         foreach ($this->delegates as $delegate) {
             $result = $delegate->create(
                 $mapper,
                 $source,
                 $sourceClassMetadata,
+                $destinationClassMetadata,
                 $mapMetadataCollection,
-                $destination,
             );
 
             if (\is_object($result)) {

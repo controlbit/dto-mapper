@@ -31,13 +31,36 @@
         >
             <argument type="service" id="ControlBit\Dto\MetaData\Property\PropertyMetadataFactory"/>
             <argument type="service" id="ControlBit\Dto\MetaData\Method\MethodMetadataFactory"/>
-            <argument key="$cache" type="service" on-invalid="null" id="dto_bundle.cache"/>
+        </service>
+
+        <service
+                id="ControlBit\Dto\Contract\Factory\ClassMetadataFactoryInterface"
+                alias="ControlBit\Dto\MetaData\Class\ClassMetadataFactory"
+        />
+
+        <!--        Cached Object/Class Metadata Factory (decorator) -->
+        <service
+                id="ControlBit\Dto\MetaData\Class\CachedClassMetadataFactory"
+                class="ControlBit\Dto\MetaData\Class\CachedClassMetadataFactory"
+                decorates="ControlBit\Dto\MetaData\Class\ClassMetadataFactory"
+        >
+            <argument type="service" id=".inner"/>
+            <argument type="service" id="dto_bundle.cache"/>
+            <argument>%dto_bundle.cache.prefix%_cmtd</argument>
         </service>
 
         <!--        Destination Factory -->
         <service
                 id="ControlBit\Dto\Destination\DestinationFactory"
                 class="ControlBit\Dto\Destination\DestinationFactory"
+        >
+            <argument type="tagged_iterator" tag="dto_bundle.destination_factory_delegate"/>
+        </service>
+
+        <!--        Argument Factory -->
+        <service
+                id="ControlBit\Dto\MetaData\Argument\ArgumentMetadataFactory"
+                class="ControlBit\Dto\MetaData\Argument\ArgumentMetadataFactory"
         >
             <argument type="tagged_iterator" tag="dto_bundle.destination_factory_delegate"/>
         </service>
@@ -50,25 +73,32 @@
         </service>
 
         <service
-                id="ControlBit\Dto\Destination\ConstructedDelegate"
-                class="ControlBit\Dto\Destination\ConstructedDelegate"
+                id="ControlBit\Dto\Destination\DefaultDelegate"
+                class="ControlBit\Dto\Destination\DefaultDelegate"
         >
             <tag name="dto_bundle.destination_factory_delegate" priority="20"/>
-        </service>
-
-        <service
-                id="ControlBit\Dto\Destination\NonConstructedDelegate"
-                class="ControlBit\Dto\Destination\NonConstructedDelegate"
-        >
-            <tag name="dto_bundle.destination_factory_delegate" priority="10"/>
         </service>
 
         <!--        MapMetadata Factory -->
         <service
                 id="ControlBit\Dto\MetaData\Map\MapMetadataFactory"
                 class="ControlBit\Dto\MetaData\Map\MapMetadataFactory"
+        />
+
+        <service
+                id="ControlBit\Dto\Contract\Factory\MapMetadataFactoryInterface"
+                alias="ControlBit\Dto\MetaData\Map\MapMetadataFactory"
+        />
+
+        <!--        Cached MapMetadata Factory (decorator) -->
+        <service
+                id="ControlBit\Dto\MetaData\Map\CachedMapMetadataFactory"
+                class="ControlBit\Dto\MetaData\Map\CachedMapMetadataFactory"
+                decorates="ControlBit\Dto\MetaData\Map\MapMetadataFactory"
         >
-            <argument key="$cache" type="service" on-invalid="null" id="dto_bundle.cache"/>
+            <argument type="service" id=".inner"/>
+            <argument type="service" id="dto_bundle.cache"/>
+            <argument>%dto_bundle.cache.prefix%_mmtd</argument>
         </service>
 
     </services>

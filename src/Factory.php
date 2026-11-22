@@ -3,14 +3,8 @@ declare(strict_types=1);
 
 namespace ControlBit\Dto;
 
-use ControlBit\Dto\ConstructorStrategy\AlwaysStrategy;
-use ControlBit\Dto\ConstructorStrategy\NeverStrategy;
-use ControlBit\Dto\ConstructorStrategy\OptionalStrategy;
-use ControlBit\Dto\ConstructorStrategy\StrategyCollection;
-use ControlBit\Dto\Destination\ConstructedDelegate;
+use ControlBit\Dto\Destination\DefaultDelegate;
 use ControlBit\Dto\Destination\EntityDelegate;
-use ControlBit\Dto\Destination\NonConstructedDelegate;
-use ControlBit\Dto\Enum\ConstructorStrategy;
 use ControlBit\Dto\Destination\DestinationFactory;
 use ControlBit\Dto\Finder\AccessorFinder;
 use ControlBit\Dto\Finder\SetterFinder;
@@ -21,6 +15,7 @@ use ControlBit\Dto\Mapper\ValueConverter;
 use ControlBit\Dto\Mapper\ValueConverter\ArrayOfDto;
 use ControlBit\Dto\Mapper\ValueConverter\ArrayToObject;
 use ControlBit\Dto\Mapper\ValueConverter\EntityIdentifier;
+use ControlBit\Dto\MetaData\Argument\ArgumentMetadataFactory;
 use ControlBit\Dto\MetaData\Class\ClassMetadataFactory;
 use ControlBit\Dto\MetaData\Map\MapMetadataFactory;
 use ControlBit\Dto\MetaData\Method\MethodMetadataFactory;
@@ -38,15 +33,18 @@ final class Factory
         // noop
     }
 
-    public static function create(
-        bool                $mapPrivateProperties = true,
-        ConstructorStrategy $constructorStrategy = ConstructorStrategy::OPTIONAL,
-    ): Mapper {
+    public static function create(bool $mapPrivateProperties = true): Mapper
+    {
         $accessorFinder          = new AccessorFinder($mapPrivateProperties);
         $propertyMetaDataFactory = new PropertyMetadataFactory($accessorFinder);
         $methodMetaDataFactory   = new MethodMetadataFactory();
         $mapMetadataFactory      = new MapMetadataFactory();
-        $objectMetadataFactory   = new ClassMetadataFactory($propertyMetaDataFactory, $methodMetaDataFactory);
+        $argumentMetadataFactory = new ArgumentMetadataFactory();
+        $objectMetadataFactory   = new ClassMetadataFactory(
+            $propertyMetaDataFactory,
+            $methodMetaDataFactory,
+            $argumentMetadataFactory
+        );
 
         $setterFinder = new SetterFinder(
             [
@@ -63,23 +61,10 @@ final class Factory
             ]
         );
 
-        $alwaysStrategy = new AlwaysStrategy($valueConverter);
-        $neverStrategy  = new NeverStrategy($mapPrivateProperties);
-
-        $strategyCollection = new StrategyCollection(
-            [
-                $alwaysStrategy,
-                $neverStrategy,
-                new OptionalStrategy($alwaysStrategy, $neverStrategy, $mapPrivateProperties),
-            ],
-            $constructorStrategy
-        );
-
         $destinationFactory = new DestinationFactory(
             [
                 new EntityDelegate(),
-                new ConstructedDelegate($strategyCollection),
-                new NonConstructedDelegate(),
+                new DefaultDelegate($valueConverter),
             ]
         );
 

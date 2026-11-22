@@ -34,11 +34,11 @@ final readonly class ValueConverter
      * @return mixed
      */
     public function map(
-        Mapper          $mapper,
-        ClassMetadata   $sourceMetadata,
-        GetterInterface $getter,
+        Mapper           $mapper,
+        ClassMetadata    $sourceMetadata,
+        GetterInterface  $getter,
         SetterInterface $setter,
-        mixed           $value,
+        mixed            $value,
     ): mixed {
         $isSourceTransformerOnly = $this->shouldFollowSourceTransformerOnly($sourceMetadata, $getter);
 

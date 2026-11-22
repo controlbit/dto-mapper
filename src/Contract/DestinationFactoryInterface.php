@@ -13,9 +13,9 @@ interface DestinationFactoryInterface
      * @template S of object
      * @template D of object
      *
-     * @param  S                     $source
-     * @param  class-string<D>|null  $destination
-     * @param  ClassMetadata<S>      $sourceClassMetadata
+     * @param  S                 $source
+     * @param  ClassMetadata<D>  $destinationClassMetadata
+     * @param  ClassMetadata<S>  $sourceClassMetadata
      *
      * @return D|class-string<D>|null
      */
@@ -23,8 +23,8 @@ interface DestinationFactoryInterface
         Mapper                $mapper,
         object                $source,
         ClassMetadata         $sourceClassMetadata,
+        ClassMetadata         $destinationClassMetadata,
         MapMetadataCollection $mapMetadataCollection,
-        ?string               $destination,
     ): object|string|null;
 
 }

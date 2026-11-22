@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace ControlBit\Dto\MetaData\Class;
 
+use ControlBit\Dto\Attribute\Dto;
 use ControlBit\Dto\Attribute\Identifier;
+use ControlBit\Dto\Bag\ArgumentBag;
 use ControlBit\Dto\Bag\AttributeBag;
 use ControlBit\Dto\Bag\MethodBag;
 use ControlBit\Dto\Bag\PropertyBag;
@@ -25,6 +27,7 @@ final readonly class ClassMetadata implements AttributedInterface
         private AttributeBag $attributes,
         private PropertyBag  $properties,
         private MethodBag    $methodsMetadata,
+        private ArgumentBag  $argumentBag,
     ) {
     }
 
@@ -56,6 +59,11 @@ final readonly class ClassMetadata implements AttributedInterface
         return $this->attributes;
     }
 
+    public function getArguments(): ArgumentBag
+    {
+        return $this->argumentBag;
+    }
+
     public function getIdentifierProperty(): ?PropertyMetadata
     {
         foreach ($this->properties as $property) {
@@ -65,5 +73,20 @@ final readonly class ClassMetadata implements AttributedInterface
         }
 
         return null;
+    }
+
+    public function hasPromotedMember(string $memberName): bool
+    {
+        return $this->argumentBag->get($memberName)?->isPromoted();
+    }
+
+    public function hasArgument(string $memberName): bool
+    {
+        return $this->argumentBag->has($memberName);
+    }
+
+    public function getRequiredViaConstructor(): array
+    {
+        return $this->attributes->get(Dto::class)?->getWithConstructor() ?? [];
     }
 }

@@ -3,10 +3,6 @@ declare(strict_types=1);
 
 namespace ControlBit\Dto;
 
-use Psr\Cache\CacheItemPoolInterface;
-use stdClass;
-use Symfony\Component\Cache\CacheItem;
-
 /**
  * @template T of object
  * @param  object|\ReflectionProperty|class-string  $subject
@@ -78,28 +74,27 @@ function instantiate_attributes(
     }, $reflection->getAttributes());
 }
 
-function get_cache_item(CacheItemPoolInterface $cache, string $prefix, object|string $subject): ?CacheItem
+function get_cache_key(string|int|float|object $subject, string $prefix): string
 {
-    $cacheKey = get_cache_key($prefix, $subject);
+    $prefix = \trim($prefix, '_').'_';
 
-    if (false === $cacheKey) {
-        return null;
+    if (\is_scalar($subject)) {
+        return $prefix . \hash('xxh3', (string)$subject);
     }
 
-    return $cache->getItem($cacheKey);
-}
-
-function get_cache_key(string $prefix, object|string $subject): false|string
-{
-    if (\is_object($subject) && stdClass::class === \get_class($subject)) {
-        $propNames = \array_keys(\get_object_vars($subject));
-        return $prefix . '_' . \md5(\implode(',', $propNames));
+    if (\is_object($subject)) {
+        return $prefix . \hash('xxh3', get_class($subject));
     }
 
-    if ($subject === stdClass::class) {
-        return false;
+    $raw = '';
+    foreach ($subject as $item) {
+        if (\is_scalar($item)) {
+            $raw .= \hash('xxh3', (string)$item);
+            continue;
+        }
+
+        $raw .= \hash('xxh3', \get_class($subject));
     }
 
-
-    return $prefix . '_' . \md5(\is_object($subject)? \get_class($subject) : $subject);
+    return $prefix . \hash('xxh3', $raw);
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace ControlBit\Dto\Tests\Bridge\Symfony\App;
 
 use ControlBit\Dto\Bridge\Symfony\DtoBundle;
+use ControlBit\Dto\Contract\Mapper\MapperInterface;
 use ControlBit\Dto\Tests\Bridge\Symfony\App\Controller\DtoController;
 use ControlBit\Dto\Tests\Bridge\Symfony\App\Fixtures\AppFixtures;
 use DAMA\DoctrineTestBundle\DAMADoctrineTestBundle;
@@ -95,6 +96,7 @@ final class SymfonyTestKernel extends Kernel
             ->services()
             ->set(DtoController::class)
             ->call('setContainer', [new Reference('service_container')])
+            ->args([new Reference(MapperInterface::class)])
             ->tag('controller.service_arguments')
         ;
 
@@ -122,6 +124,10 @@ final class SymfonyTestKernel extends Kernel
         $routes
             ->add('dto_path', '/dto/path/{foo}')
             ->controller(DtoController::class.'::path')
+        ;
+        $routes
+            ->add('dto_performance', '/dto/performance')
+            ->controller(DtoController::class.'::performance')
         ;
     }
 }

@@ -34,9 +34,22 @@ WORKDIR /app
 FROM base AS development
 
 COPY files/ini/20-xdebug.ini      /usr/local/etc/php/available-ini/
+COPY files/ini/20-spx.ini         /usr/local/etc/php/available-ini/
 
 # Excensions
 RUN pecl install pcov
 RUN pecl install xdebug
 RUN php-ext-enable pcov
 RUN php-ext-enable xdebug
+
+# SPX - sampling profiler for real per-request hot-path analysis (XHProf-style,
+# but actively maintained). Not on PECL, so build from source.
+# https://github.com/NoiseByNorthwest/php-spx
+RUN git clone --depth 1 --branch v0.4.18 https://github.com/NoiseByNorthwest/php-spx.git /tmp/php-spx \
+    && cd /tmp/php-spx \
+    && phpize \
+    && ./configure --enable-spx \
+    && make \
+    && make install \
+    && mkdir -p /tmp/spx && chmod 1777 /tmp/spx \
+    && rm -rf /tmp/php-spx

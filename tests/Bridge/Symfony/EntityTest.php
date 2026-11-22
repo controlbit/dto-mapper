@@ -9,7 +9,7 @@ use ControlBit\Dto\Attribute\Identifier;
 use ControlBit\Dto\Attribute\Transformer;
 use ControlBit\Dto\Contract\Mapper\MapperInterface;
 use ControlBit\Dto\Exception\RuntimeException;
-use ControlBit\Dto\Tests\Bridge\Symfony\App\Entity\SampleEntity;
+use ControlBit\Dto\Tests\Bridge\Symfony\App\Entity\SimpleEntity;
 use ControlBit\Dto\Tests\Bridge\Symfony\App\Fixtures\AppFixtures;
 use ControlBit\Dto\Tests\Bridge\Symfony\App\Transformer\CountTransformer;
 use ControlBit\Dto\Tests\Resources\EntityWithoutManager;
@@ -33,7 +33,7 @@ class EntityTest extends SymfonyTestCase
     {
         $id = AppFixtures::$ID;
 
-        $source = new #[Dto(entityClass: SampleEntity::class)] class($id) {
+        $source = new #[Dto(entityClass: SimpleEntity::class)] class($id) {
             #[Identifier]
             public string $id;
 
@@ -45,27 +45,12 @@ class EntityTest extends SymfonyTestCase
             }
         };
 
-        /** @var SampleEntity $mappedObject */
+        /** @var SimpleEntity $mappedObject */
         $mappedObject = $this->mapper->map($source);
         $this->assertEquals($id, $mappedObject->getId());
         $this->assertEquals(30, $mappedObject->getCount());
     }
 
-    public function testEntityIsNew(): void
-    {
-        $source = new #[Dto(entityClass: SampleEntity::class)] class() {
-            public int $count = 30;
-        };
-
-        /** @var SampleEntity $mappedObject */
-        $mappedObject = $this->mapper->map($source);
-
-        $this->assertNull($mappedObject->getId());
-        $this->assertEquals(30, $mappedObject->getCount());
-
-        $this->entityManger->persist($mappedObject);
-        $this->entityManger->flush($mappedObject);
-    }
 
     public function testEntityDoesntHaveManager(): void
     {
@@ -79,12 +64,12 @@ class EntityTest extends SymfonyTestCase
             \sprintf('Entity manager not found for entity "%s".', EntityWithoutManager::class)
         );
 
-        $this->mapper->map($source);
+        $this->mapper->map($source, \stdClass::class);
     }
 
     public function testEntityDoesReverseTransformationWhenInstructed(): void
     {
-        $source      = $this->entityManger->getRepository(SampleEntity::class)->find(AppFixtures::$ID);
+        $source      = $this->entityManger->getRepository(SimpleEntity::class)->find(AppFixtures::$ID);
         $destination = new class() {
             #[Transformer(CountTransformer::class, ['reverse' => true])]
             public int  $count;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace ControlBit\Dto\Bridge\Symfony\DependencyInjection;
 
 use ControlBit\Dto\CaseTransformer\SnakeCaseToCamelCaseTransformer;
-use ControlBit\Dto\Enum\ConstructorStrategy;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -29,14 +28,24 @@ final class Configuration implements ConfigurationInterface
                         ->defaultValue(true)
                         ->info('Should map private properties directly, using reflection.')
                     ->end()
-                    ->enumNode('constructor_strategy')
-                        ->values(ConstructorStrategy::all())
-                        ->defaultValue(ConstructorStrategy::OPTIONAL->value)
-                        ->info('Default constructor strategy. Can be overridden via Attribute.')
-                    ->end()
-                    ->scalarNode('cache')
-                        ->defaultValue('cache.app')
-                        ->info('ID of cache pool to use.')
+                    ->arrayNode('cache')
+                        ->info('Metadata cache configuration.')
+                        ->addDefaultsIfNotSet()
+                        ->beforeNormalization()
+                            ->ifString()
+                            ->then(static fn(string $pool) => ['pool' => $pool])
+                        ->end()
+                        ->children()
+                            ->scalarNode('pool')
+                                ->defaultValue('cache.app')
+                                ->info('ID of cache pool to use.')
+                            ->end()
+                            ->scalarNode('prefix')
+                                ->defaultValue('_cb_dtm')
+                                ->cannotBeEmpty()
+                                ->info('Prefix for cache keys.')
+                            ->end()
+                        ->end()
                     ->end()
             ->end()
         ;

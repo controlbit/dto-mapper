@@ -3,21 +3,22 @@ declare(strict_types=1);
 
 namespace ControlBit\Dto\MetaData\Class;
 
+use ControlBit\Dto\Bag\ArgumentBag;
 use ControlBit\Dto\Bag\AttributeBag;
 use ControlBit\Dto\Bag\MethodBag;
 use ControlBit\Dto\Bag\PropertyBag;
+use ControlBit\Dto\Contract\Factory\ClassMetadataFactoryInterface;
+use ControlBit\Dto\MetaData\Argument\ArgumentMetadataFactory;
 use ControlBit\Dto\MetaData\Method\MethodMetadataFactory;
 use ControlBit\Dto\MetaData\Property\PropertyMetadataFactory;
-use Psr\Cache\CacheItemPoolInterface;
-use function ControlBit\Dto\get_cache_item;
 use function ControlBit\Dto\instantiate_attributes;
 
-final readonly class ClassMetadataFactory
+final readonly class ClassMetadataFactory implements ClassMetadataFactoryInterface
 {
     public function __construct(
         private PropertyMetadataFactory $propertyMetadataFactory,
         private MethodMetadataFactory   $methodMetadataFactory,
-        private ?CacheItemPoolInterface $cache = null,
+        private ArgumentMetadataFactory $argumentMetadataFactory,
     ) {
     }
 
@@ -29,15 +30,6 @@ final readonly class ClassMetadataFactory
      */
     public function create(object|string $subject): ClassMetadata
     {
-        if ($this->cache) {
-            $cacheItem = get_cache_item($this->cache, '_cb_dtm_cmtd', $subject);
-
-            if ($cacheItem?->isHit()) {
-                return $cacheItem->get();
-            }
-        }
-
-
         $reflection = \is_object($subject) ? new \ReflectionObject($subject) : new \ReflectionClass($subject);
 
         $properties = new PropertyBag();
@@ -50,6 +42,11 @@ final readonly class ClassMetadataFactory
             $methods->add($this->methodMetadataFactory->create($reflection, $reflectionMethod->getName()));
         }
 
+        $arguments = new ArgumentBag();
+        foreach ($reflection->getConstructor()?->getParameters() ?? [] as $reflectionParameter) {
+            $arguments->add($this->argumentMetadataFactory->create($reflectionParameter));
+        }
+
         /** @var class-string<T> $fcqn */
         $fcqn = $reflection->getName();
 
@@ -57,13 +54,9 @@ final readonly class ClassMetadataFactory
             $fcqn,
             AttributeBag::fromArray(instantiate_attributes($reflection)),
             $properties,
-            $methods
+            $methods,
+            $arguments,
         );
-
-        if ($this->cache && isset($cacheItem)) {
-            $cacheItem?->set($classMetadata);
-            $this->cache->save($cacheItem);
-        }
 
         return $classMetadata;
     }

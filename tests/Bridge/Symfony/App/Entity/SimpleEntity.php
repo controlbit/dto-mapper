@@ -9,7 +9,7 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity]
-class SampleEntity
+class SimpleEntity
 {
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
@@ -36,7 +36,7 @@ class SampleEntity
         return $this->count;
     }
 
-    public function setCount(int $count): SampleEntity
+    public function setCount(int $count): SimpleEntity
     {
         $this->count = $count;
 

@@ -16,16 +16,16 @@ interface MapperInterface
      * @return T The mapped destination object - instance of the destination class if string provided, or same type as
      *           destination object if object provided
      */
-    public function map(object|array $source, string|object|null $destination = null): object;
+    public function map(object|array $source, string|object $destination = null): object;
 
     /**
      * @template T of object
      * @param  array<object|array<string,mixed>>  $source
-     * @param  class-string<T>|null               $destination
+     * @param  class-string<T>               $destination
      *
      * @return array<T>
      */
-    public function mapCollection(array $source, ?string $destination = null): array;
+    public function mapCollection(array $source, string $destination): array;
 
     /**
      * @template T of object

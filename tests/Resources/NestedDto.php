@@ -8,13 +8,13 @@ use ControlBit\Dto\Attribute\Dto;
 final class NestedDto
 {
     #[Dto(NestedDto::class)]
-    public array $nestedDtoArray;
+    public array $nestedDtoArray = [];
 
-    public array $scalarArray;
+    public array $scalarArray = [];
 
-    public ?string $scalar;
+    public ?string $scalar = null;
 
-    public ?NestedDto $nestedDto;
+    public ?NestedDto $nestedDto = null;
 
     public function __construct(
         #[Dto(NestedDto::class)]

@@ -1,9 +1,15 @@
 # Changelog
 
-## [1.2.0]
+## [RC-2.0.0]
 - Fixing bug with container injection on Processor.
 - Added caching for class and map metadata.
 - Added Map Collection Iterable.
+- BC break: Removed Constructor Strategy feature (`ConstructorStrategy` enum, strategy classes, `constructor_strategy`
+  bundle option, `constructorStrategy` argument of `#[Dto]` and second argument of `Factory::create()`).
+- BC break: Removed `ConstructedDelegate` and `NonConstructedDelegate`. Only `EntityDelegate` is left in `DestinationFactory`.
+- BC break: Removed `Initializer`. Mapper no longer auto-initializes uninitialized properties on source and destination
+  (nullable to `null`, iterable to `[]`, `ArrayCollection` to an empty one). Give such properties a default value.
+- Added `members` and `constructorArguments` arguments to `#[Dto]` attribute.
 
 ## [1.1.1]
 - Added possibility to specify index when mapping to nested object, if some part of the path is array.

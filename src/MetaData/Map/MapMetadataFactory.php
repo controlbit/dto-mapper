@@ -3,21 +3,17 @@ declare(strict_types=1);
 
 namespace ControlBit\Dto\MetaData\Map;
 
+use ControlBit\Dto\Attribute\Dto;
 use ControlBit\Dto\Attribute\From;
 use ControlBit\Dto\Attribute\To;
 use ControlBit\Dto\Bag\AttributeBag;
+use ControlBit\Dto\Contract\Factory\MapMetadataFactoryInterface;
 use ControlBit\Dto\MetaData\Class\ClassMetadata;
 use ControlBit\Dto\MetaData\Property\PropertyMetadata;
-use Psr\Cache\CacheItemPoolInterface;
-use function ControlBit\Dto\get_cache_item;
-use function ControlBit\Dto\get_cache_key;
+use function ControlBit\Dto\find_attribute;
 
-final class MapMetadataFactory
+final class MapMetadataFactory implements MapMetadataFactoryInterface
 {
-    public function __construct(private ?CacheItemPoolInterface $cache = null)
-    {
-    }
-
     /**
      * @template S of object
      * @template D of object
@@ -25,20 +21,12 @@ final class MapMetadataFactory
      * @param  ClassMetadata<S>  $sourceMetadata
      * @param  ClassMetadata<D>  $destinationMetadata
      */
-    public function create(object $source, ClassMetadata $sourceMetadata, ClassMetadata $destinationMetadata): MapMetadataCollection
-    {
-        if ($this->cache) {
-            $sourceKey             = get_cache_key('source', $source);
-            $destinationKey        = get_cache_key('destination', $destinationMetadata->getFqcn());
-            $validCompoundCacheKey = false !== $sourceKey && false !== $destinationKey;
-            $cacheItem             = $validCompoundCacheKey
-                ? get_cache_item($this->cache, '_cb_dtm_mmtd', $sourceKey.'_'.$destinationKey)
-                : null;
-
-            if ($cacheItem?->isHit()) {
-                return $cacheItem->get();
-            }
-        }
+    public function create(
+        ClassMetadata $sourceMetadata,
+        ClassMetadata $destinationMetadata,
+    ): MapMetadataCollection {
+        $dtoAttribute    = $destinationMetadata->getAttributes()->get(Dto::class);
+        $constructorArgs = $dtoAttribute?->getWithConstructor() ?? [];
 
         $mapMetadata               = new MapMetadataCollection();
         $visitedDestinationMembers = [];
@@ -57,8 +45,10 @@ final class MapMetadataFactory
                 continue;
             }
 
+            $viaConstructor = \in_array($member, $constructorArgs, true) && $destinationMetadata->hasArgument($member);
+
             $visitedDestinationMembers[] = $member;
-            $mapMetadata->add($this->mapTo($propertyMetadata, $attributes));
+            $mapMetadata->add($this->mapTo($propertyMetadata, $attributes, $viaConstructor));
         }
 
         foreach ($destinationMetadata->getProperties() as $propertyMetadata) {
@@ -69,28 +59,29 @@ final class MapMetadataFactory
                 continue;
             }
 
+            $viaConstructor = \in_array($member, $constructorArgs, true) && $destinationMetadata->hasArgument($member);
+
             $mapMetadata->add(match (true) {
-                $attributes->has(From::class) => $this->mapFrom($propertyMetadata, $attributes),
+                $attributes->has(From::class) => $this->mapFrom($propertyMetadata, $attributes, $viaConstructor),
                 default                       => new MapMetadata(
                     $member,
                     null,
                     $member,
                     null,
+                    $viaConstructor,
                     $propertyMetadata->hasIgnoreAttribute()
                 ),
             });
         }
 
-        if ($this->cache && isset($cacheItem)) {
-            $cacheItem?->set($mapMetadata);
-            $this->cache->save($cacheItem);
-        }
-
         return $mapMetadata;
     }
 
-    private function mapTo(PropertyMetadata $propertyMetadata, AttributeBag $attributes): MapMetadata
-    {
+    private function mapTo(
+        PropertyMetadata $propertyMetadata,
+        AttributeBag     $attributes,
+        bool             $viaConstructor,
+    ): MapMetadata {
         /** @var To $attribute */
         $attribute = $attributes->get(To::class);
 
@@ -99,12 +90,16 @@ final class MapMetadataFactory
             null,
             $attribute->getMember(),
             $attribute->getSetter(),
+            $viaConstructor,
             $propertyMetadata->hasIgnoreAttribute(),
         );
     }
 
-    private function mapFrom(PropertyMetadata $propertyMetadata, AttributeBag $attributes): MapMetadata
-    {
+    private function mapFrom(
+        PropertyMetadata $propertyMetadata,
+        AttributeBag     $attributes,
+        bool             $viaConstructor,
+    ): MapMetadata {
         /** @var From $attribute */
         $attribute = $attributes->get(From::class);
 
@@ -113,6 +108,7 @@ final class MapMetadataFactory
             $attribute->getGetter(),
             $propertyMetadata->getName(),
             null,
+            $viaConstructor,
             $propertyMetadata->hasIgnoreAttribute(),
         );
     }
