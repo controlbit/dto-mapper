@@ -79,22 +79,8 @@ function get_cache_key(string|int|float|object $subject, string $prefix): string
     $prefix = \trim($prefix, '_').'_';
 
     if (\is_scalar($subject)) {
-        return $prefix . \hash('xxh3', (string)$subject);
+        return $prefix.\hash('xxh3', (string)$subject);
     }
 
-    if (\is_object($subject)) {
-        return $prefix . \hash('xxh3', get_class($subject));
-    }
-
-    $raw = '';
-    foreach ($subject as $item) {
-        if (\is_scalar($item)) {
-            $raw .= \hash('xxh3', (string)$item);
-            continue;
-        }
-
-        $raw .= \hash('xxh3', \get_class($subject));
-    }
-
-    return $prefix . \hash('xxh3', $raw);
+    return $prefix.\hash('xxh3', get_class($subject));
 }

@@ -16,6 +16,7 @@ use ControlBit\Dto\Finder\SetterFinder;
 use ControlBit\Dto\MetaData\Class\ClassMetadata;
 use ControlBit\Dto\MetaData\Map\MapMetadataCollection;
 use ControlBit\Dto\Processor\Processor;
+use function ControlBit\Dto\find_attribute;
 
 final readonly class Mapper implements MapperInterface
 {
@@ -35,26 +36,40 @@ final readonly class Mapper implements MapperInterface
      */
     public function mapCollection(array $source, string $destination): array
     {
-        $sourceItemSample    = $source[0];
-        $sourceMetadata      = $this->getSourceMetadata((object)$sourceItemSample);
+        $sourceItemSample    = (object)$source[0];
+        $sourceMetadata      = $this->getSourceMetadata($sourceItemSample);
         $destinationMetadata = $this->getDestinationMetadata($sourceMetadata, $destination);
         $mapMetadata         = $this->getMapMetadata($sourceMetadata, $destinationMetadata);
+        $destinationInstance = null;
 
-        return \array_map(function ($item) use ($mapMetadata, $destinationMetadata, $sourceMetadata, $destination) {
-            return $this->execute(
-                (object)$item,
-                $destination,
+        $dtoAttribute = find_attribute($destination, Dto::class);
+
+        if (empty($dtoAttribute?->getWithConstructor()) || $destinationMetadata->getArguments()->isEmpty()) {
+            $destinationInstance = $this->destinationFactory->create(
+                $this,
+                $sourceItemSample,
                 $sourceMetadata,
                 $destinationMetadata,
                 $mapMetadata,
             );
-        }, $source);
+        }
+
+        return \array_map(
+            fn($item) => $this->execute(
+                (object)$item,
+                isset($destinationInstance) ? (clone $destinationInstance) : $destination,
+                $sourceMetadata,
+                $destinationMetadata,
+                $mapMetadata,
+            ),
+            $source
+        );
     }
 
     /**
      * {@inheritDoc}
      */
-    public function mapCollectionIterable(array $source, string $destination = null): iterable
+    public function mapCollectionIterable(array $source, string $destination): iterable
     {
         foreach ($source as $item) {
             yield $this->map($item, $destination);
@@ -64,7 +79,7 @@ final readonly class Mapper implements MapperInterface
     /**
      * {@inheritDoc}
      */
-    public function map(object|array $source, string|object $destination = null): object
+    public function map(object|array $source, string|object $destination): object
     {
         $source = \is_object($source) ? $source : (object)$source;
 
@@ -83,12 +98,12 @@ final readonly class Mapper implements MapperInterface
 
     /**
      * @template S of object
-     * @template D of object|class-string<object>
+     * @template D of object
      *
-     * @param  S                 $source
-     * @param  D                 $destination
-     * @param  ClassMetadata<S>  $sourceMetadata
-     * @param  ClassMetadata<D>  $destinationMetadata
+     * @param  S                  $source
+     * @param  D|class-string<D>  $destination
+     * @param  ClassMetadata<S>   $sourceMetadata
+     * @param  ClassMetadata<D>   $destinationMetadata
      *
      * @return D
      */
@@ -149,29 +164,54 @@ final readonly class Mapper implements MapperInterface
         return $destination;
     }
 
+    /**
+     * @template S of object
+     * @param  S  $source
+     *
+     * @return ClassMetadata<S>
+     */
     private function getSourceMetadata(object $source): ClassMetadata
     {
         return $this->classMetadataFactory->create($source);
     }
 
     /**
-     * @throws InvalidArgumentException
+     * @template S of object
+     * @template D of object
+     *
+     * @param  ClassMetadata<S>        $sourceMetadata
+     * @param  D|class-string<D>|null  $destination
+     *
+     * @return ClassMetadata<D>
      */
     private function getDestinationMetadata(
         ClassMetadata      $sourceMetadata,
         object|string|null $destination,
     ): ClassMetadata {
         if (null === $destination) {
-            $destination = $sourceMetadata->getAttributes()->get(Dto::class)?->getEntityClass();
+            $destination = $sourceMetadata->getAttributes()->get(Dto::class)?->getClass();
 
             if (null === $destination) {
                 throw new InvalidArgumentException('Unknown Destination class/object. At least add #[Dto] on Source class.');
             }
         }
 
-        return $this->classMetadataFactory->create(\is_object($destination) ? $destination::class : $destination);
+        /** @var class-string<D>|D $destinationClassOrObject */
+        $destinationClassOrObject = \is_object($destination) ? $destination::class : $destination;
+
+        return $this->classMetadataFactory->create($destinationClassOrObject);
     }
 
+
+    /**
+     * @template S of object
+     * @template D of object
+     *
+     * @param  ClassMetadata<S>  $sourceMetadata
+     * @param  ClassMetadata<D>  $destinationMetadata
+     *
+     * @return MapMetadataCollection
+     */
     private function getMapMetadata(
         ClassMetadata $sourceMetadata,
         ClassMetadata $destinationMetadata,

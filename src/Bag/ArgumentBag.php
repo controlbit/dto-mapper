@@ -44,6 +44,11 @@ final class ArgumentBag implements \IteratorAggregate
         return null;
     }
 
+    public function isEmpty(): bool
+    {
+        return empty($this->arguments);
+    }
+
     /**
      * @return \Traversable<ArgumentMetadata>
      */

@@ -7,8 +7,10 @@
     - [From array to DTO Object](#from-array-to-dto-object)
     - [From DTO Object to Some other object, by providing classname](#from-dto-object-to-some-other-object-by-providing-classname)
     - [From Object to DTO](#from-object-to-dto)
+    - [Mapping through the constructor](#mapping-through-the-constructor)
 - [Some additional features](#some-additional-features)
     - [Specifying on which property to map to.](#specifying-on-which-property-to-map-to)
+    - [Mapping from nested properties](#mapping-from-nested-properties)
     - [Using custom Setter when mapping on a destination object](#using-custom-setter-when-mapping-on-destination-object)
     - [Ignoring properties](#ignoring-properties)
     - [Transforming value](#transforming-value)
@@ -109,13 +111,6 @@ class Foo {
 $newObject = $mapper->map($source, Foo::class);
 ```
 
-You can achieve this without passing destination, by putting `#[Dto(Foo::class)]` on top of your Dto class,
-and calling just:
-```php
-    $newObject = $mapper->map($source);
-```
-This is useful if you want to constrain your DTO to be mapped only to certain type of object.
-
 ### From Object to DTO
 Similar to the previous one, but reversed. Also, let's make it little more complex:
 ```php
@@ -123,8 +118,8 @@ Similar to the previous one, but reversed. Also, let's make it little more compl
 class Foo {
     private int $bar;
     private int $baz;
-    private ?Foo $nested;
-    private array $arrayOfFoo;
+    private ?Foo $nested = null;
+    private array $arrayOfFoo = [];
 }
 
 $source = new Foo(/* some args */);
@@ -146,6 +141,40 @@ Now, you can see that there's another nested dto, of the same class (but could b
 Also, you can see an array of DTOs there. 
 The DTO Mapper will look at the types you provide in destination and will try to map them accordingly.
 For arrays, as DTO Mapper doesn't know what type of object you want to put in it, as you can se in case of `$arrayOfFoo`.
+
+⚠️ Mapper does not initialize properties for you. Every typed property it reads from the source must have a value,
+so give nullable properties a `= null` default and arrays a `= []` default. Otherwise PHP throws
+"must not be accessed before initialization".
+
+### Mapping through the constructor
+By default, Mapper creates the destination object without calling its constructor and writes properties directly.
+That doesn't work for `readonly` properties, which can only be set inside the class.
+
+List the constructor arguments that Mapper should pass with the `withConstructor` argument of `#[Dto]` on the
+destination class. Each name must match a constructor argument. Any other members are mapped as usual after the
+object is created.
+
+```php
+use ControlBit\Dto\Attribute\Dto;
+
+#[Dto(withConstructor: ['id', 'email'])]
+final class UserDto {
+    private string $nickname = '';
+
+    public function __construct(
+        public readonly string $id,
+        public readonly string $email,
+    ) {
+    }
+
+    public function setNickname(string $nickname): void
+    {
+        $this->nickname = $nickname;
+    }
+}
+
+$user = $mapper->map(['id' => 'usr_1', 'email' => 'someone@example.com', 'nickname' => 'someone'], UserDto::class);
+```
 
 ## Some additional features
 
@@ -229,8 +258,7 @@ Rare case, but sometimes you want to ignore some properties on a source or desti
 Some practical reason for that is you want to avoid accidental mapping of some sensitive data, which you want to
 populate later
 
-In that case we can use `ControlBit\Dto\Attribute\Ignore` attribute on source property.
-You can also put it on destination property.
+In that case we can use `ControlBit\Dto\Attribute\Ignore` attribute on destination property.
 
 ```php
 
@@ -238,8 +266,6 @@ use ControlBit\Dto\Attribute\Ignore;
 
 class UserDto {
     private string $username; 
-
-    #[Ignore]
     private int $secretCode;    
 }
 
@@ -247,6 +273,7 @@ class User {
     private string $username;
     
     /* THIS WILL NOT BE MAPPED! */
+    #[Ignore]
     private int $secretCode;   
 }
 ```
@@ -259,7 +286,7 @@ Very often, you will want to transform value before it's mapped to destination o
 
 In that case we can use `ControlBit\Dto\Attribute\Transformer` attribute on source property.
 Attribute requires a constructor argument that must be
-a class (FQCN) that implements `ControlBit\Dto\Contract\TransformerInterface`
+a class (FQCN) that implements `ControlBit\Dto\Contract\Transformer\TransformerInterface`
 
 Interface consists of 2 mandatory methods by it's contract, 
 and when you, for example, want to make EnumTransformer, you will need to implement theese 2 methods:
@@ -333,7 +360,7 @@ If you would use DTO Mapper as Symfony bundle, you can make your request mapped 
 DTO object using `#[RequestDto]` attribute, that will passed to your controller action.
 
 ```php
-use ControlBit\Dto\Attribute\Dto;
+use ControlBit\Dto\Attribute\RequestDto;
 
 final class YourController {
 
@@ -362,7 +389,9 @@ Examples of RequestDto Attribute:
 DTO Mapper can map your DTO directly to a Doctrine Entity. This is particularly useful for update operations where 
 you want to fetch an existing entity from the database and update its fields with the data from your DTO.
 
-To map to a Doctrine Entity, use the `entityClass` parameter of the `#[Dto]` attribute on your DTO class. You also need to mark the property that holds the entity identifier with the `#[Identifier]` attribute.
+To map to a Doctrine Entity, pass the entity class as the destination. Mapper treats the destination as an entity when
+its class has Doctrine's `#[ORM\Entity]` attribute. You also need to mark the property that holds the entity identifier
+with the `#[Identifier]` attribute.
 
 #### Updating an existing entity
 
@@ -370,11 +399,8 @@ If the property marked with `#[Identifier]` has a value, DTO Mapper will try to 
 entity from the database using that identifier.
 
 ```php
-use ControlBit\Dto\Attribute\Dto;
 use ControlBit\Dto\Attribute\Identifier;
-use App\Entity\Product;
 
-#[Dto(entityClass: Product::class)]
 class ProductUpdateDto
 {
     #[Identifier]
@@ -393,7 +419,7 @@ $dto->id = 1;
 $dto->name = 'Updated Product Name';
 $dto->price = 19.99;
 
-$product = $mapper->map($dto);
+$product = $mapper->map($dto, Product::class);
 // $product is now the instance of Product with ID 1, with updated name and price.
 ```
 
@@ -402,7 +428,6 @@ $product = $mapper->map($dto);
 If the property marked with `#[Identifier]` is null or not provided, DTO Mapper will create a new instance of the entity class.
 
 ```php
-#[Dto(entityClass: Product::class)]
 class ProductCreateDto
 {
     public string $name;
@@ -413,7 +438,7 @@ $dto = new ProductCreateDto();
 $dto->name = 'New Product';
 $dto->price = 9.99;
 
-$product = $mapper->map($dto);
+$product = $mapper->map($dto, Product::class);
 // $product is a new instance of Product.
 ```
 

@@ -15,8 +15,16 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use function ControlBit\Dto\find_attribute;
 
+/**
+ * @template S of object
+ * @template D of object
+ */
 readonly class DtoArgumentResolver implements ValueResolverInterface
 {
+    /**
+     * @param  CaseTransformerInterface  $caseTransformer
+     * @param  ValidatorInterface|null   $validator
+     */
     public function __construct(
         private Mapper                   $mapper,
         private CaseTransformerInterface $caseTransformer,
@@ -33,7 +41,7 @@ readonly class DtoArgumentResolver implements ValueResolverInterface
             return [];
         }
 
-        /** @var class-string $destinationClass */
+        /** @var class-string<D> $destinationClass */
         $destinationClass = $argument->getType();
 
         $dto = $this->mapper->map($this->requestToArray($request, $argument), $destinationClass);

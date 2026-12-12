@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace ControlBit\Dto;
 
+use ControlBit\Dto\Contract\DestinationFactoryInterface;
 use ControlBit\Dto\Destination\DefaultDelegate;
 use ControlBit\Dto\Destination\EntityDelegate;
 use ControlBit\Dto\Destination\DestinationFactory;

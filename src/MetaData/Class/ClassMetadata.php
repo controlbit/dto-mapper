@@ -75,16 +75,14 @@ final readonly class ClassMetadata implements AttributedInterface
         return null;
     }
 
-    public function hasPromotedMember(string $memberName): bool
-    {
-        return $this->argumentBag->get($memberName)?->isPromoted();
-    }
-
     public function hasArgument(string $memberName): bool
     {
         return $this->argumentBag->has($memberName);
     }
 
+    /**
+     * @return string[]
+     */
     public function getRequiredViaConstructor(): array
     {
         return $this->attributes->get(Dto::class)?->getWithConstructor() ?? [];

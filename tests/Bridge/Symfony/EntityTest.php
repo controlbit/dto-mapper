@@ -33,7 +33,7 @@ class EntityTest extends SymfonyTestCase
     {
         $id = AppFixtures::$ID;
 
-        $source = new #[Dto(entityClass: SimpleEntity::class)] class($id) {
+        $source = new #[Dto] class($id) {
             #[Identifier]
             public string $id;
 
@@ -46,7 +46,7 @@ class EntityTest extends SymfonyTestCase
         };
 
         /** @var SimpleEntity $mappedObject */
-        $mappedObject = $this->mapper->map($source);
+        $mappedObject = $this->mapper->map($source, SimpleEntity::class);
         $this->assertEquals($id, $mappedObject->getId());
         $this->assertEquals(30, $mappedObject->getCount());
     }
@@ -54,7 +54,7 @@ class EntityTest extends SymfonyTestCase
 
     public function testEntityDoesntHaveManager(): void
     {
-        $source = new #[Dto(entityClass: EntityWithoutManager::class)] class() {
+        $source = new #[Dto] class() {
             #[Identifier]
             public string $id = "a99571f8-2b5a-4c0a-a7ce-fa1845c588c9"; // This should not be assigned nor found.
         };
@@ -64,7 +64,7 @@ class EntityTest extends SymfonyTestCase
             \sprintf('Entity manager not found for entity "%s".', EntityWithoutManager::class)
         );
 
-        $this->mapper->map($source, \stdClass::class);
+        $this->mapper->map($source, EntityWithoutManager::class);
     }
 
     public function testEntityDoesReverseTransformationWhenInstructed(): void

@@ -46,8 +46,14 @@ final class ArrayOfDto implements ValueConverterInterface
             throw new RuntimeException('Unable to determine destination DTO class.');
         }
 
+        $destinationClass = $destinationDtoAttribute->getClass();
+
+        if (null === $destinationClass) {
+            return null;
+        }
+
         return \array_map(
-            static fn(object|array $item) => $mapper->map($item, $destinationDtoAttribute->getClass()),
+            static fn(object|array $item) => $mapper->map($item, $destinationClass),
             [...$value],
         );
     }

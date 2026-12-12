@@ -21,9 +21,10 @@ final readonly class DestinationFactory
     /**
      * @template D of object
      * @template S of object
-     * @param  S                     $source
-     * @param  class-string<D>|null  $destination
-     * @param  ClassMetadata<S>      $sourceClassMetadata
+     *
+     * @param  S                 $source
+     * @param  ClassMetadata<S>  $sourceClassMetadata
+     * @param  ClassMetadata<D>  $destinationClassMetadata
      *
      * @return D
      */

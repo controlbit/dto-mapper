@@ -9,7 +9,9 @@ use ControlBit\Dto\Tests\Bridge\Symfony\App\Entity\SimpleEntity;
 use ControlBit\Dto\Tests\Resources\AssertedDto;
 use ControlBit\Dto\Tests\Resources\NestedDto;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Uuid;
 
 final class DtoController extends AbstractController
 {
@@ -34,9 +36,16 @@ final class DtoController extends AbstractController
 
     public function performance(): Response
     {
-        $body = require __DIR__.'/../../../../Resources/performance-data.php';
+        $body = [];
 
-        $result = $this->mapper->mapCollection($body, SimpleEntity::class);
-        return $this->json($result);
+        for($i=0; $i<1_000; $i++){
+            $body[] = ['id' => Uuid::v7(), 'count' => \random_int(1, PHP_INT_MAX)];
+        }
+
+        $start = \microtime(true);
+        $this->mapper->mapCollection($body, SimpleEntity::class);
+        $duration = (\microtime(true) - $start);
+
+        return $this->json($duration);
     }
 }

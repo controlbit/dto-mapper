@@ -182,12 +182,6 @@ final readonly class ValueConverter
             return false;
         }
 
-        if ($sourceMetadata->getAttributes()->has(Dto::class)) {
-            if (null !== $sourceMetadata->getAttributes()->get(Dto::class)?->getEntityClass()) {
-                return true;
-            }
-        }
-
         return $getter->getAttributes()->has(From::class);
     }
 

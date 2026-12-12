@@ -17,7 +17,7 @@ final readonly class DefaultDelegate implements DestinationFactoryInterface
     }
 
     /**
-     * {@inheritdoc}
+     * {@inheritDoc}
      */
     public function create(
         Mapper                $mapper,
@@ -25,18 +25,26 @@ final readonly class DefaultDelegate implements DestinationFactoryInterface
         ClassMetadata         $sourceClassMetadata,
         ClassMetadata         $destinationClassMetadata,
         MapMetadataCollection $mapMetadataCollection,
-    ): object|string|null {
+    ): object {
 
         if (empty($destinationClassMetadata->getRequiredViaConstructor())) {
             return (new \ReflectionClass($destinationClassMetadata->getFqcn()))->newInstanceWithoutConstructor();
         }
 
         return (new \ReflectionClass($destinationClassMetadata->getFqcn()))->newInstance(
-            ...$this->resolveArguments($mapper, $source, $sourceClassMetadata, $destinationClassMetadata, $mapMetadataCollection)
+            ...$this->resolveArguments($mapper, $source, $sourceClassMetadata, $destinationClassMetadata,
+                                       $mapMetadataCollection)
         );
     }
 
     /**
+     * @template S of object
+     * @template D of object
+     *
+     * @param  S                 $source
+     * @param  ClassMetadata<D>  $destinationClassMetadata
+     * @param  ClassMetadata<S>  $sourceClassMetadata
+     *
      * @return iterable<mixed>
      */
     private function resolveArguments(
@@ -45,20 +53,32 @@ final readonly class DefaultDelegate implements DestinationFactoryInterface
         ClassMetadata         $sourceClassMetadata,
         ClassMetadata         $destinationClassMetadata,
         MapMetadataCollection $mapMetadataCollection,
-    ): iterable
-    {
+    ): iterable {
         foreach ($mapMetadataCollection->getIterator() as $mapMetadata) {
             if (false === $mapMetadata->isMappedInConstructor()) {
                 continue;
             }
 
-            $argument = $destinationClassMetadata->getArguments()->get($mapMetadata->getDestinationMember());
+            $sourceMember      = $mapMetadata->getSourceMember();
+            $destinationMember = $mapMetadata->getDestinationMember();
 
-            $getter = $sourceClassMetadata->getProperties()->get($mapMetadata->getSourceMember())->getAccessor()->getGetter();
-            $setter = new ConstructorSetter(
-                $argument->getType(),
-                $argument->getAttributes()
-            );
+            if (null === $sourceMember || null === $destinationMember) {
+                continue;
+            }
+
+            $argument = $destinationClassMetadata->getArguments()->get($destinationMember);
+
+            if (null === $argument) {
+                continue;
+            }
+
+            $getter = $sourceClassMetadata->getProperties()->get($sourceMember)?->getAccessor()->getGetter();
+
+            if (null === $getter) {
+                continue;
+            }
+
+            $setter = new ConstructorSetter($argument->getType(), $argument->getAttributes());
 
             $value = $this->valueConverter->map(
                 $mapper,

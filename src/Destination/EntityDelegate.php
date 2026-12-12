@@ -10,8 +10,13 @@ use ControlBit\Dto\Exception\RuntimeException;
 use ControlBit\Dto\Mapper\Mapper;
 use ControlBit\Dto\MetaData\Class\ClassMetadata;
 use ControlBit\Dto\MetaData\Map\MapMetadataCollection;
+use Doctrine\ORM\Mapping\Entity;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @template S of object
+ * @template D of object
+ */
 final readonly class EntityDelegate implements DestinationFactoryInterface
 {
     public function __construct(private ?ManagerRegistry $doctrineRegistry = null)
@@ -19,10 +24,7 @@ final readonly class EntityDelegate implements DestinationFactoryInterface
     }
 
     /**
-     * @template T of object
-     * @param  class-string<T>|null  $destination
-     *
-     * @return T|class-string<T>|null
+     * {@inheritDoc}
      */
     public function create(
         Mapper                $mapper,
@@ -31,27 +33,20 @@ final readonly class EntityDelegate implements DestinationFactoryInterface
         ClassMetadata         $destinationClassMetadata,
         MapMetadataCollection $mapMetadataCollection,
     ): object|string|null {
-        /** @var ?Dto $dtoAttribute */
-        $dtoAttribute = $sourceClassMetadata->getAttributes()->get(Dto::class);
-        $entityClass  = $dtoAttribute?->getEntityClass();
-
-        if (!$this->supports($entityClass)) {
+        if (null === $destinationClassMetadata->getAttributes()->get(Entity::class)) {
             return null;
         }
+
+        $entityClass = $destinationClassMetadata->getFqcn();
 
         /** @var string|int|null $identifier */
         $identifier = $sourceClassMetadata->getIdentifierProperty()?->getAccessor()->get($source);
 
-        if (null !== $this->doctrineRegistry && null !== $identifier && null !== $entityClass) {
+        if (null !== $this->doctrineRegistry && null !== $identifier) {
             return $this->fetchEntity($entityClass, $identifier); // @phpstan-ignore-line
         }
 
-        return $entityClass; // @phpstan-ignore-line
-    }
-
-    private function supports(?string $entityClass): bool
-    {
-        return null !== $entityClass;
+        return $entityClass;
     }
 
     /**

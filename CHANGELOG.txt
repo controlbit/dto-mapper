@@ -9,7 +9,12 @@
 - BC break: Removed `ConstructedDelegate` and `NonConstructedDelegate`. Only `EntityDelegate` is left in `DestinationFactory`.
 - BC break: Removed `Initializer`. Mapper no longer auto-initializes uninitialized properties on source and destination
   (nullable to `null`, iterable to `[]`, `ArrayCollection` to an empty one). Give such properties a default value.
-- Added `members` and `constructorArguments` arguments to `#[Dto]` attribute.
+- BC break: Removed `entityClass` argument of `#[Dto]`. Pass the entity class as destination instead
+  (`$mapper->map($dto, Product::class)`). Destination is treated as entity when its class has `#[ORM\Entity]`.
+- BC break: Destination can no longer be resolved from the source, so `$mapper->map($source)` without a destination
+  is not supported anymore.
+- Added `withConstructor` argument to `#[Dto]` attribute, to list constructor arguments Mapper should pass when
+  creating destination object.
 
 ## [1.1.1]
 - Added possibility to specify index when mapping to nested object, if some part of the path is array.

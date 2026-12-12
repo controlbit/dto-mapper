@@ -8,31 +8,31 @@ interface MapperInterface
     /**
      * Maps source data to a destination object.
      *
-     * @template T of object
+     * @template D of object
      * @param  object|array<string,mixed>  $source       The source data - either an object or associative array
-     * @param  class-string<T>|T|null      $destination  The destination - either a class name string, an existing
+     * @param  class-string<D>|D           $destination  The destination - either a class name string, an existing
      *                                                   object instance, or null to auto-detect from source
      *
-     * @return T The mapped destination object - instance of the destination class if string provided, or same type as
+     * @return D The mapped destination object - instance of the destination class if string provided, or same type as
      *           destination object if object provided
      */
-    public function map(object|array $source, string|object $destination = null): object;
+    public function map(object|array $source, string|object $destination): object;
 
     /**
-     * @template T of object
+     * @template D of object
      * @param  array<object|array<string,mixed>>  $source
-     * @param  class-string<T>               $destination
+     * @param  class-string<D>                    $destination
      *
-     * @return array<T>
+     * @return array<D>
      */
     public function mapCollection(array $source, string $destination): array;
 
     /**
-     * @template T of object
+     * @template D of object
      * @param  array<object|array<string,mixed>>  $source
-     * @param  class-string<T>|null               $destination
+     * @param  class-string<D>                    $destination  $destination
      *
-     * @return iterable<T>
+     * @return iterable<D>
      */
-    public function mapCollectionIterable(array $source, ?string $destination = null): iterable;
+    public function mapCollectionIterable(array $source, string $destination): iterable;
 }

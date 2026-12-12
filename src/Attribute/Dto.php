@@ -13,12 +13,10 @@ class Dto
 {
     /**
      * @param  class-string|null  $class
-     * @param  class-string|null  $entityClass
      * @param  string[]           $withConstructor
      */
     public function __construct(
         public readonly ?string  $class = null,
-        private readonly ?string $entityClass = null,
         private readonly array   $withConstructor = [],
     ) {
     }
@@ -29,14 +27,6 @@ class Dto
     public function getClass(): ?string
     {
         return $this->class;
-    }
-
-    /**
-     * @return class-string|null
-     */
-    public function getEntityClass(): ?string
-    {
-        return $this->entityClass;
     }
 
     /**

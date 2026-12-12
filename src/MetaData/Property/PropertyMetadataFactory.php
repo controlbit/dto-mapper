@@ -16,9 +16,7 @@ final readonly class PropertyMetadataFactory
     }
 
     /**
-     * @template T of object
-     *
-     * @param  T|class-string<T>  $subject
+     * @param  \ReflectionObject|\ReflectionClass<object>  $reflectionObject
      */
     public function create(\ReflectionObject|\ReflectionClass $reflectionObject, string $propertyName): PropertyMetadata
     {
