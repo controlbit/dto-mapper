@@ -1,0 +1,22 @@
+services:
+    # Accessor Finder - finds accessor for Object properties
+    ControlBit\Dto\Finder\AccessorFinder:
+        class: ControlBit\Dto\Finder\AccessorFinder
+        arguments:
+            $mapPrivateProperties: '%dto_bundle.map_private_properties%'
+
+    # Setter Finder - Finds setter on destination object
+    ControlBit\Dto\Finder\SetterFinder:
+        class: ControlBit\Dto\Finder\SetterFinder
+        arguments:
+            - !tagged_iterator { tag: 'dto_bundle.setter_type' }
+
+    ControlBit\Dto\Finder\SetterType\ViaSetter:
+        class: ControlBit\Dto\Finder\SetterType\ViaSetter
+        tags:
+            - { name: dto_bundle.setter_type, priority: 80 }
+
+    ControlBit\Dto\Finder\SetterType\Direct:
+        class: ControlBit\Dto\Finder\SetterType\Direct
+        tags:
+            - { name: dto_bundle.setter_type, priority: 60 }

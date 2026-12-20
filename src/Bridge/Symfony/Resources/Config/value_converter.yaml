@@ -1,0 +1,26 @@
+services:
+  ControlBit\Dto\Mapper\ValueConverter:
+    class: ControlBit\Dto\Mapper\ValueConverter
+    arguments:
+      - !tagged_iterator { tag: 'dto_bundle.value_converter' }
+      - '@service_container'
+
+  ControlBit\Dto\Mapper\ValueConverter\ArrayOfDto:
+    class: ControlBit\Dto\Mapper\ValueConverter\ArrayOfDto
+    tags:
+      - { name: dto_bundle.value_converter, priority: 100 }
+
+  ControlBit\Dto\Mapper\ValueConverter\ArrayToObject:
+    class: ControlBit\Dto\Mapper\ValueConverter\ArrayToObject
+    tags:
+      - { name: dto_bundle.value_converter, priority: 80 }
+
+  ControlBit\Dto\Mapper\ValueConverter\EntityIdentifier:
+    class: ControlBit\Dto\Mapper\ValueConverter\EntityIdentifier
+    tags:
+      - { name: dto_bundle.value_converter, priority: 70 }
+
+  ControlBit\Dto\Mapper\ValueConverter\ObjectToDto:
+    class: ControlBit\Dto\Mapper\ValueConverter\ObjectToDto
+    tags:
+      - { name: dto_bundle.value_converter, priority: 60 }

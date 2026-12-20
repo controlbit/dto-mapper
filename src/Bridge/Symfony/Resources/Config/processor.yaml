@@ -1,0 +1,5 @@
+services:
+  ControlBit\Dto\Processor\Processor:
+    class: ControlBit\Dto\Processor\Processor
+    arguments:
+      - '@service_container'

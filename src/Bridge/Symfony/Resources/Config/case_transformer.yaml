@@ -1,0 +1,11 @@
+services:
+    # Defaults applied to all services in this file
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    ControlBit\Dto\CaseTransformer\:
+        resource: '../../../../CaseTransformer/*'
+
+    ControlBit\Dto\Contract\CaseTransformerInterface:
+        alias: dto_bundle.case_transformer

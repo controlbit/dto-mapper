@@ -1,0 +1,12 @@
+services:
+  ControlBit\Dto\Mapper\Mapper:
+    class: ControlBit\Dto\Mapper\Mapper
+    autowire: true
+    autoconfigure: true
+    public: true
+
+  ControlBit\Dto\Contract\Mapper\MapperInterface:
+    alias: ControlBit\Dto\Mapper\Mapper
+
+  dto_bundle.mapper:
+    alias: ControlBit\Dto\Mapper\Mapper

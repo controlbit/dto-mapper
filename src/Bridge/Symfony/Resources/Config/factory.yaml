@@ -1,0 +1,71 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Property Metadata Factory
+    ControlBit\Dto\MetaData\Property\PropertyMetadataFactory:
+        class: ControlBit\Dto\MetaData\Property\PropertyMetadataFactory
+        arguments:
+            - '@ControlBit\Dto\Finder\AccessorFinder'
+
+    # Method Metadata Factory
+    ControlBit\Dto\MetaData\Method\MethodMetadataFactory:
+        class: ControlBit\Dto\MetaData\Method\MethodMetadataFactory
+
+    # Object/Class Metadata Factory
+    ControlBit\Dto\MetaData\Class\ClassMetadataFactory:
+        class: ControlBit\Dto\MetaData\Class\ClassMetadataFactory
+        arguments:
+            - '@ControlBit\Dto\MetaData\Property\PropertyMetadataFactory'
+            - '@ControlBit\Dto\MetaData\Method\MethodMetadataFactory'
+
+    ControlBit\Dto\Contract\Factory\ClassMetadataFactoryInterface:
+        alias: ControlBit\Dto\MetaData\Class\ClassMetadataFactory
+
+    # Cached Object/Class Metadata Factory (decorator)
+    ControlBit\Dto\MetaData\Class\CachedClassMetadataFactory:
+        class: ControlBit\Dto\MetaData\Class\CachedClassMetadataFactory
+        decorates: ControlBit\Dto\MetaData\Class\ClassMetadataFactory
+        arguments:
+            - '@.inner'
+            - '@dto_bundle.cache'
+            - '%dto_bundle.cache.prefix%_cmtd'
+
+    # Destination Factory
+    ControlBit\Dto\Destination\DestinationFactory:
+        class: ControlBit\Dto\Destination\DestinationFactory
+        arguments:
+            - !tagged_iterator { tag: 'dto_bundle.destination_factory_delegate' }
+
+    # Argument Factory
+    ControlBit\Dto\MetaData\Argument\ArgumentMetadataFactory:
+        class: ControlBit\Dto\MetaData\Argument\ArgumentMetadataFactory
+        arguments:
+            - !tagged_iterator { tag: 'dto_bundle.destination_factory_delegate' }
+
+    ControlBit\Dto\Destination\EntityDelegate:
+        class: ControlBit\Dto\Destination\EntityDelegate
+        tags:
+            - { name: dto_bundle.destination_factory_delegate, priority: 30 }
+
+    ControlBit\Dto\Destination\DefaultDelegate:
+        class: ControlBit\Dto\Destination\DefaultDelegate
+        tags:
+            - { name: dto_bundle.destination_factory_delegate, priority: 20 }
+
+    # Map Metadata Factory
+    ControlBit\Dto\MetaData\Map\MapMetadataFactory:
+        class: ControlBit\Dto\MetaData\Map\MapMetadataFactory
+
+    ControlBit\Dto\Contract\Factory\MapMetadataFactoryInterface:
+        alias: ControlBit\Dto\MetaData\Map\MapMetadataFactory
+
+    # Cached Map Metadata Factory (decorator)
+    ControlBit\Dto\MetaData\Map\CachedMapMetadataFactory:
+        class: ControlBit\Dto\MetaData\Map\CachedMapMetadataFactory
+        decorates: ControlBit\Dto\MetaData\Map\MapMetadataFactory
+        arguments:
+            - '@.inner'
+            - '@dto_bundle.cache'
+            - '%dto_bundle.cache.prefix%_mmtd'

@@ -1,0 +1,6 @@
+services:
+  ControlBit\Dto\Transformer\TranslationTransformer:
+    class: ControlBit\Dto\Transformer\TranslationTransformer
+    public: true
+    arguments:
+      - '@Symfony\Contracts\Translation\TranslatorInterface'

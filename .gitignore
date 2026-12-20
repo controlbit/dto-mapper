@@ -5,6 +5,7 @@
 # PHPUnit
 phpunit.xml
 .phpunit.result.cache
+.phpunit.cache
 .analysis
 
 # Composer PHAR & lock

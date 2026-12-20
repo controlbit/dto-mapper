@@ -1,0 +1,12 @@
+services:
+    ControlBit\Dto\Bridge\Symfony\Event\DtoArgumentResolver:
+      class: ControlBit\Dto\Bridge\Symfony\Event\DtoArgumentResolver
+      autowire: true
+      autoconfigure: true
+
+    ControlBit\Dto\Bridge\Symfony\Event\ValidationExceptionListener:
+      class: ControlBit\Dto\Bridge\Symfony\Event\ValidationExceptionListener
+      arguments:
+        - dto_bundle.validation_json_bad_request
+      tags:
+        - { name: kernel.event_listener, priority: 1 }

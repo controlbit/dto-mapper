@@ -66,14 +66,10 @@ final class SymfonyTestKernel extends Kernel
             'dbal' => [
                 'driver'         => 'pdo_mysql',
                 'url'            => 'mysql://db:db@database/db',
-                'use_savepoints' => true,
             ],
             'orm'  => [
-                'report_fields_where_declared' => true,
-                'auto_generate_proxy_classes'  => true,
                 'naming_strategy'              => 'doctrine.orm.naming_strategy.underscore_number_aware',
                 'auto_mapping'                 => true,
-                'enable_lazy_ghost_objects'    => true,
                 'mappings'                     => [
                     'Tests' => [
                         'is_bundle' => false,

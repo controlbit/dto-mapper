@@ -7,6 +7,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension as SymfonyExtension;
 use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 class Extension extends SymfonyExtension
 {
@@ -33,15 +34,15 @@ class Extension extends SymfonyExtension
         $container->setAlias('dto_bundle.case_transformer', $config['case_transformer']);
         $container->setParameter('dto_bundle.cache.prefix', $config['cache']['prefix']);
         $container->setAlias('dto_bundle.cache', $config['cache']['pool']);
-        $loader = new XmlFileLoader($container, new FileLocator(__DIR__.'/../Resources/Config'));
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/Config'));
 
-        $loader->load('case_transformer.xml');
-        $loader->load('finder.xml');
-        $loader->load('factory.xml');
-        $loader->load('value_converter.xml');
-        $loader->load('mapper.xml');
-        $loader->load('event_listener.xml');
-        $loader->load('transformer.xml');
-        $loader->load('processor.xml');
+        $loader->load('case_transformer.yaml');
+        $loader->load('finder.yaml');
+        $loader->load('factory.yaml');
+        $loader->load('value_converter.yaml');
+        $loader->load('mapper.yaml');
+        $loader->load('event_listener.yaml');
+        $loader->load('transformer.yaml');
+        $loader->load('processor.yaml');
     }
 }
